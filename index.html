@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boredom Killer (Desi Edition)</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <style>
+        /* CSS Variables & Global Styles */
+        :root {
+            --bg1: #6a5cff;
+            --bg2: #9b5cff;
+            --glass: rgba(255, 255, 255, .14);
+            --text: #fff;
+            --card: rgba(255, 255, 255, .12);
+            --radius: 22px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            height: 100vh;
+            color: var(--text);
+            overflow: hidden; 
+            background: linear-gradient(-45deg, #5b4bff, #7b61ff, #b14dff, #4bc0ff);
+            background-size: 400% 400%;
+            animation: bg 15s ease infinite;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        @keyframes bg {
+            0% { background-position: 0 50% }
+            50% { background-position: 100% 50% }
+            100% { background-position: 0 50% }
+        }
+
+        /* Background blur effects */
+        .background::before, .background::after {
+            content: ""; position: fixed; border-radius: 50%; filter: blur(70px);
+            z-index: -1; opacity: .35;
+        }
+        .background::before { width: 320px; height: 320px; background: #fff; top: -80px; left: -80px; }
+        .background::after { width: 280px; height: 280px; background: #67d8ff; right: -60px; bottom: -60px; }
+        
+        .container { 
+            max-width: 1100px; 
+            margin: auto; 
+            height: 100%;
+            position: relative;
+        }
+
+        /* --- SPA PAGE ROUTING SYSTEM --- */
+        .page {
+            display: none; 
+            padding: 30px;
+            padding-bottom: 100px; 
+            height: 100%;
+            overflow-y: auto; 
+            animation: slideIn 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        .page.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Common Elements */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .logo { font-size: 1.8rem; font-weight: 700; }
+        
+        .top-bar { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .back-btn { background: var(--glass); color: inherit; border: none; padding: 10px 15px; border-radius: 12px; cursor: pointer; font-size: 1.2rem; }
+
+        button { border: none; border-radius: 999px; cursor: pointer; transition: 0.3s; }
+        #themeBtn { width: 48px; height: 48px; background: var(--glass); color: #fff; font-size: 1.2rem;}
+        
+        .glass-card {
+            background: var(--card); backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, .18);
+            padding: 25px; margin-bottom: 25px;
+        }
+
+        /* Main Buttons */
+        .primary-btn {
+            padding: 18px 42px; font-size: 1.1rem;
+            background: #fff; color: #5b4bff; font-weight: 700; width: 100%; max-width: 300px;
+        }
+        .primary-btn:hover { transform: translateY(-4px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* Home Page */
+        .hero { text-align: center; padding: 50px 25px; }
+        .hero h1 { font-size: 2.8rem; line-height: 1.2; }
+        .hero p { margin: 15px 0 30px; opacity: .9; }
+        
+        .category { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;}
+        .category button { padding: 12px 18px; background: var(--glass); color: inherit; font-weight: 500; font-size: 1rem;}
+        .category button:hover { transform: scale(1.05); }
+
+        /* Stats Page */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .stats-grid .glass-card { text-align: center; margin-bottom: 0;}
+        .progress { height: 14px; background: rgba(255, 255, 255, .2); border-radius: 999px; overflow: hidden; margin-top: 10px;}
+        .progressFill { width: 0%; height: 100%; background: #fff; border-radius: 999px; transition: width 0.4s ease-out; }
+        
+        .achievementCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+        .achievementCard { padding: 20px; background: rgba(255, 255, 255, .08); border-radius: 16px; text-align: center; font-weight: 600;}
+        
+        /* Activity Page */
+        #activityContent { 
+            min-height: 180px; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; font-size: 1.3rem; text-align: center; gap: 20px; margin: 20px 0;
+        }
+        
+        /* Interactive Answer Styles */
+        .ans-btn { padding: 10px 20px; background: var(--glass); color: inherit; border: 1px solid rgba(255,255,255,0.4); border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600;}
+        .ans-btn:hover { background: rgba(255,255,255,0.3); }
+        .answer-text {
+            display: none;
+            margin-top: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffe600;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Timer Page */
+        #timer { text-align: center; font-size: 4rem; margin: 30px 0; font-variant-numeric: tabular-nums; font-weight: 800;}
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex; justify-content: space-around; padding: 15px 10px; z-index: 50;
+        }
+        .nav-item {
+            background: transparent; color: rgba(255,255,255,0.6); font-size: 1.5rem; padding: 10px 20px; display: flex; flex-direction: column; align-items: center; gap: 5px; border-radius: 16px;
+        }
+        .nav-item span { font-size: 0.75rem; font-weight: 600; }
+        .nav-item.active { color: #fff; background: rgba(255,255,255,0.15); }
+
+        /* Popups */
+        .popup { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: none; align-items: center; justify-content: center; z-index: 100; opacity: 0; transition: opacity 0.3s;}
+        .popup.show { display: flex; opacity: 1; }
+        .popupBox { background: #fff; color: #333; padding: 40px; border-radius: 22px; max-width: 380px; width: 90%; text-align: center; transform: scale(0.8); transition: transform 0.3s; }
+        .popup.show .popupBox { transform: scale(1); }
+        .popupBox h2 { margin-bottom: 10px; color: #5b4bff;}
+        .popupBox p { margin-bottom: 25px; color: #666;}
+        
+        /* Light Mode Styles */
+        body.light { background: #f0f4f8; color: #333; animation: none; }
+        body.light .background::before, body.light .background::after { display: none; }
+        body.light .glass-card { background: #ffffff; color: #222; border: 1px solid #e1e4e8; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        body.light #themeBtn, body.light .back-btn { background: #e1e4e8; color: #333; }
+        body.light .primary-btn { background: #5b4bff; color: #fff; }
+        body.light .progress { background: #e1e4e8; }
+        body.light .progressFill { background: #5b4bff; }
+        body.light .category button { background: #e1e4e8; color: #333; }
+        body.light .bottom-nav { background: #fff; border-top: 1px solid #e1e4e8; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); }
+        body.light .nav-item { color: #999; }
+        body.light .nav-item.active { color: #5b4bff; background: #f0f4f8; }
+        body.light .achievementCard { background: #f8f9fa; border: 1px solid #e1e4e8;}
+        body.light .ans-btn { background: #f0f4f8; color: #333; border: 1px solid #ccc; }
+        body.light .ans-btn:hover { background: #e1e4e8; }
+        body.light .answer-text { color: #ff5722; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+        body.light ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+<div class="background"></div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+    <button class="nav-item active" onclick="navigate('home')">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="navigate('timer')">
+        <i class="fa-solid fa-stopwatch"></i>
+        <span>Timer</span>
+    </button>
+    <button class="nav-item" onclick="navigate('stats')">
+        <i class="fa-solid fa-trophy"></i>
+        <span>Profile</span>
+    </button>
+</nav>
+
+<div class="container">
+
+    <!-- PAGE 1: HOME -->
+    <div id="page-home" class="page active">
+        <header>
+            <div class="logo">🎲 BK App</div>
+            <button id="themeBtn"><i class="fa-solid fa-moon"></i></button>
+        </header>
+
+        <section class="glass-card hero">
+            <h1>Bore ho rahe ho?</h1>
+            <p>Niche button dabao aur maza shuru karo!</p>
+            <button class="primary-btn" id="boredBtn">MUJHE KUCH KARNA HAI</button>
+        </section>
+
+        <h3 style="margin-bottom: 15px; text-align: center;">Ya apni pasand chuno:</h3>
+        <section class="category">
+            <button onclick="startActivity('Draw')">🎨 Draw</button>
+            <button onclick="startActivity('Emoji')">😀 Emoji</button>
+            <button onclick="startActivity('Riddle')">🧩 Paheli</button>
+            <button onclick="startActivity('Fact')">🤯 Fact</button>
+            <button onclick="startActivity('Joke')">😂 Joke</button>
+            <button onclick="startActivity('Tongue')">👅 Twister</button>
+            <button onclick="startActivity('Challenge')">🎯 Challenge</button>
+        </section>
+    </div>
+
+    <!-- PAGE 2: ACTIVITY VIEWER -->
+    <div id="page-activity" class="page">
+        <div class="top-bar">
+            <button class="back-btn" onclick="navigate('home')"><i class="fa-solid fa-arrow-left"></i></button>
+            <h2 id="activityTitle">Ready?</h2>
+        </div>
+
+        <section class="glass-card">
+            <div id="activityContent">Button dabao aur shuru karo.</div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="primary-btn" id="nextBtn" style="max-width: 200px; padding: 14px 20px;">Aur Dikhao <i class="fa-solid fa-forward"></i></button>
+            </div>
+        </section>
+    </div>
+
+    <!-- PAGE 3: TIMER -->
+    <div id="page-timer" class="page">
+        <div class="top-bar">
+            <h2>Focus Timer</h2>
+        </div>
+        
+        <section class="glass-card" style="text-align: center; padding: 40px 20px;">
+            <p style="font-size: 1.1rem; opacity: 0.9;">Phone side me rakho aur focus karo!</p>
+            <h1 id="timer">02:00</h1>
+            <button class="primary-btn" id="startTimer" style="max-width: 200px;">Timer Start</button>
+        </section>
+    </div>
+
+    <!-- PAGE 4: STATS & PROFILE -->
+    <div id="page-stats" class="page">
+        <div class="top-bar">
+            <h2>Meri Profile</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="glass-card">
+                <h2>🔥</h2>
+                <h3 style="margin: 5px 0;">Streak</h3>
+                <span id="streak">0 Din</span>
+            </div>
+            <div class="glass-card">
+                <h2>⭐</h2>
+                <h3 style="margin: 5px 0;">Level</h3>
+                <span id="level">1</span>
+            </div>
+            <div class="glass-card">
+                <h2>🏆</h2>
+                <h3 style="margin: 5px 0;">XP</h3>
+                <span id="xp">0</span>
+            </div>
+        </div>
+
+        <section class="glass-card" style="margin-top: 25px;">
+            <h3>Level Progress</h3>
+            <div class="progress">
+                <div class="progressFill" id="progressBar"></div>
+            </div>
+            <p style="text-align: right; font-size: 0.8rem; margin-top: 5px; opacity: 0.7;">Tasks karo aur XP badhao!</p>
+        </section>
+
+        <section style="margin-top: 25px;">
+            <h2>Achievements</h2>
+            <div class="achievementCards">
+                <div class="achievementCard">🥇 Pehla Kadam</div>
+                <div class="achievementCard">🔥 7 Din ki Streak</div>
+                <div class="achievementCard">🧠 Paheli Master</div>
+            </div>
+        </section>
+    </div>
+
+</div>
+
+<!-- Popup Modal -->
+<div class="popup" id="popupModal">
+    <div class="popupBox">
+        <h2 id="popupTitle">Mubarak Ho 🎉</h2>
+        <p id="popupText">Tumhara level up ho gaya!</p>
+        <button class="primary-btn" id="closePopupBtn" style="padding: 12px 20px;">Bohot Badhiya</button>
+    </div>
+</div>
+
+<script>
+// ==== DATA ARRAYS (Hinglish 50+ Items Each) ====
+
+const draws = [
+    "🐱 Chashma pehni hui ek cool cat", "🚀 Mars par land karta hua rocket", "🍕 Samundar me surfing karta pizza", 
+    "🐉 Ek cute sa aag ugalta dragon", "🤖 Ek robot jo kutte ko ghuma raha hai", "👨‍🚀 Chand par chai peeta astronaut", 
+    "🐧 Suit pehne ek penguin", "🌳 Seb (Apple) ke aakar ka treehouse", 
+    "🚁 Aasman me udti hui submarine", "🐻 Guitar bajata hua bhalu", 
+    "🐢 Burger khata hua Ninja Turtle", "💀 Comic book padhta hua kankaal", 
+    "⛄ Beach par dhoop sekta hua snowman", "🐨 Helicopter chalata hua koala", 
+    "🧪 Ek chamakti hui jaadui bottle", "🚗 Hawa me udti hui 3000 saal ki car", 
+    "🦖 Cycle chalata hua T-Rex", "🐙 Shahar par hamla karta bada octopus", 
+    "⛵ Kanch ki bottle ke andar pirate ship", "🦎 Indradhanush (rainbow) par betha chameleon", 
+    "🐒 Spacesuit pehna hua bandar", "🍬 Pura chocolate aur candy se bana ghar", 
+    "🦄 Maggi khata hua unicorn", "🧙‍♂️ Ek jaadugar jo mendhak ko dekh raha hai", 
+    "🧛‍♂️ Sunscreen lagata hua vampire", "🐹 Chhote se tank me baitha hamster", 
+    "🌵 Ek cactus jo hug karne ki koshish kar raha hai", "👻 Donut khane ki koshish karta bhoot", 
+    "🐌 Rocket lagakar bhaagta ghonga (snail)", "🪼 Neon light jaisi chamakti jellyfish", 
+    "🦸‍♂️ Superman ka cape pehni hui gaay (cow)", "🦋 Titli ke pankh wala ek soor (pig)", 
+    "🥞 Dher saare dose (dosa) banata robot", "🦉 Chashma pehen kar padhta ullu", 
+    "🦈 Ice hockey khelta hua badi shark", "🦘 Boxing karta hua kangaroo", 
+    "🍄 Mushroom ke upar baitha chhota mendhak", "👞 Nadi me tairta hua ek bada joota", 
+    "🌧️ Ek baadal jisse colorful candies baras rahi hain", "⏱️ Pighalti hui ek ghadi (clock)", 
+    "🐿️ Heere (diamonds) jama karti gilhari", "🦇 Chand se latakta hua chamgadar", 
+    "🐺 Disco ball ke aage chillata bhediya", "🐍 Top hat pehna hua ek saamp", 
+    "🦗 Tiddhe (grasshopper) par baitha chuha", "✏️ Pencils se bana hua ek hedgehog", 
+    "🧇 Hawa me udta hua samosa", "🧜‍♀️ Sone ki been bajati jalpari", 
+    "👽 Taj Mahal ke samne selfie leta alien", "🦀 Ek chhota khekda jiske haath me talwar hai"
+];
+
+const riddles = [
+    {q: "Mere paas keys hain, par main lock nahi khol sakta. Main kya hu?", a: "Keyboard"},
+    {q: "Uske paas haath hain, par taali nahi baja sakta. Kya hai wo?", a: "Ghadi (Clock)"},
+    {q: "Aisi konsi cheez hai jo sookhne par aur gili ho jati hai?", a: "Towel (Toliya)"},
+    {q: "Uska ek head hai aur ek tail, par body nahi hai. Wo kya hai?", a: "Sikka (Coin)"},
+    {q: "Wo kya hai jo hamesha upar jati hai, par kabhi neeche nahi aati?", a: "Tumhari Umar (Age)"},
+    {q: "Uski ek aankh hai par wo dekh nahi sakti. Wo kya hai?", a: "Sui (Needle)"},
+    {q: "Aisi konsi cheez hai jiski tangein hain par wo chal nahi sakti?", a: "Table / Kursi"},
+    {q: "Wo kya hai jiske daant hote hain par wo kaat nahi sakti?", a: "Kanghi (Comb)"},
+    {q: "Wo tumhara hai, par tumhare dost usko tumse zyada use karte hain. Kya hai wo?", a: "Tumhara Naam (Your Name)"},
+    {q: "Wo kya hai jise use karne se pehle todna padta hai?", a: "Anda (Egg)"},
+    {q: "Main jawan hota hu toh lamba hota hu, aur budha hota hu toh chota ho jata hu. Main kya hu?", a: "Mombatti (Candle)"},
+    {q: "Saal ke kis mahine me 28 din hote hain?", a: "Har mahine me!"},
+    {q: "Usme bohot saare chhed (holes) hain, fir bhi wo paani rok leta hai. Kya hai wo?", a: "Sponge"},
+    {q: "Wo bol nahi sakti, par tum jo bologe wahi wapas bolegi. Wo kya hai?", a: "Goonj (Echo)"},
+    {q: "Ye jitna zyada hoga, tumhe utna hi kam dikhega. Kya hai ye?", a: "Andhera (Darkness)"},
+    {q: "Uski gardan hai par sarr nahi hai. Wo kya hai?", a: "Bottle"},
+    {q: "Usme bohot saare words hain, par wo kabhi bolti nahi. Kya hai wo?", a: "Kitaab (Book)"},
+    {q: "Wo poori duniya ghumta hai, par ek hi kone me rehta hai. Wo kya hai?", a: "Ticket/Stamp"},
+    {q: "Wo tumhare ghar ke chaaro taraf bhagti hai par apni jagah se milti nahi?", a: "Deewar (Fence/Boundary)"},
+    {q: "Uska ek angootha aur chaar ungliya hain, par wo zinda nahi hai?", a: "Dastana (Glove)"},
+    {q: "Uska bed hai par wo kabhi soti nahi hai?", a: "Nadi (River)"},
+    {q: "Aisi kya cheez hai jise tum pakad sakte ho par phek nahi sakte?", a: "Sardi/Zukham (Cold)"},
+    {q: "Ek dande par baithe hain do kabutar, danda gaya paani me aur kabutar udd gaye. Kya hai wo?", a: "Aankhein (Eyes)"},
+    {q: "Aisi konsi room hai jisme koi darwaza ya khidki nahi hoti?", a: "Mushroom"},
+    {q: "Wo kya hai jiska aakaar hai, par bhar nahi (no weight)?", a: "Parchai (Shadow)"},
+    {q: "Wo kya hai jo aag me jalta nahi, aur paani me doobta nahi?", a: "Barf (Ice)"},
+    {q: "Agar tumne mujhe gira diya toh main toot jaunga, par muskuraoge toh main bhi muskuraunga.", a: "Aaina (Mirror)"},
+    {q: "Wo kya hai jo hamesha tumhare aage hai par tum usko dekh nahi sakte?", a: "Tumhara Bhavishya (Future)"},
+    {q: "Bina bulaye aati hu, bina bataye jati hu, jab aati hu sabko sulati hu?", a: "Neend (Sleep)"},
+    {q: "Wo kya hai jo bahar free me milta hai aur hospital me paiso ka?", a: "Oxygen"},
+    {q: "Duniya me sabse zyada chalne wali cheez kya hai?", a: "Paisa"},
+    {q: "Ek cheez jo subah 4 pairo par, dopahar me 2 pairo par, aur shaam ko 3 pairo par chalti hai?", a: "Insaan (Bachpan, Jawani, Budhapa)"},
+    {q: "Main ek odd number hu. Ek letter hata do toh main even ban jata hu. Batao main konsa number hu?", a: "Seven (S hatega toh 'even' banega)"},
+    {q: "Wo kya hai jiske pass ring toh hai par pehnne ke liye ungli nahi?", a: "Telephone"},
+    {q: "Aisa konsa word hai jo har dictionary me galat likha hota hai?", a: "Galat (Incorrectly)"},
+    {q: "Aisi konsi cheez hai jise tum bina chhuye bhi tod sakte ho?", a: "Vaada (Promise)"},
+    {q: "Gol gol ghoomti hai, sabko apne piche ghumati hai, par uski koi tangein nahi?", a: "Duniya (Earth)"},
+    {q: "Na khati hai, na peeti hai, fir bhi din raat chalti hai?", a: "Ghadi (Watch)"},
+    {q: "Paani se nikalti hai, hawa me mar jati hai. Kya hai wo?", a: "Paseena (Sweat) ya Jhag (Bubble)"},
+    {q: "Tum use tab tak dekh nahi sakte jab tak waha andhera na ho?", a: "Taare (Stars)"},
+    {q: "Main laal hu aur mera dil pathar (stone) ka hai. Main kya hu?", a: "Cherry ya Khajoor"},
+    {q: "Wo kya hai jiske aage do aur piche do dono taraf pankh hain, par wo udta nahi?", a: "Pankha (Ceiling fan in a room)"},
+    {q: "Taro (stars) ke sath aati hu, suraj aane par chali jati hu?", a: "Raat (Night)"},
+    {q: "Ek murgi 1 din me 1 anda deti hai, toh 3 murgiyan 3 din me kitne ande dengi?", a: "3 ande (Har murgi 1 hi de rahi hai roz)"},
+    {q: "Teen akshar ka mera naam, ulta seedha ek saman?", a: "Nayan (Aankh)"},
+    {q: "Bina par ke udti hu, kaho toh aasman chhoo aati hu?", a: "Patang (Kite)"},
+    {q: "Paani se mera janam hua, paani hi meri maut hai?", a: "Namak (Salt) ya Barf (Ice)"},
+    {q: "Kaali hai par kaag nahi, lambi hai par naag nahi?", a: "Choti (Braid)"},
+    {q: "Aisa konsa ras hai jise koi nahi pi sakta?", a: "Banaras"},
+    {q: "Wo kya hai jo saal me 1 baar aata hai par hafte me 2 baar?", a: "Letter 'E' (Year, Week)"}
+];
+
+const facts = [
+    "Octopus ke paas 3 dil (hearts) aur unka khoon neela (blue) hota hai.",
+    "Bananas technically berries hote hain, par strawberries nahi hoti.",
+    "Venus planet ka ek din, uske ek saal se bhi lamba hota hai.",
+    "Shahad (Honey) aisi eklauti cheez hai jo kabhi kharab nahi hoti, 3000 saal purana shahad bhi kha sakte ho.",
+    "Garmiyo (summer) me Eiffel Tower ki height 15 cm tak badh jati hai.",
+    "Wombat (ek janwar) ki potty cube (square) shape ki hoti hai taaki wo ludak na jaye.",
+    "Gaay (Cows) ke bhi best friends hote hain, aur unhe alag karne par wo udaas ho jate hain.",
+    "Agar Spaghetti ka sirf ek piece ho, toh use 'Spaghetto' kehte hain.",
+    "Moongfali (Peanuts) nuts nahi hote, wo beans ya daal ki category me aate hain.",
+    "Scotland ka national animal ek Unicorn hai!",
+    "Sloth paani ke andar 40 minute tak saans rok sakte hain (Dolphin se bhi zyada).",
+    "Seb (Apple) paani me tair sakta hai kyuki usme 25% hawa hoti hai.",
+    "Mendhak (Frogs) ko ulti (vomit) karne ke liye apna poora pet bahar nikalna padta hai.",
+    "Tarbuz (Watermelon) fruit bhi hai aur vegetable bhi.",
+    "Madhumakkhiyan (Bees) Mount Everest se bhi uncha ud sakti hain.",
+    "Duniya me ped (trees) utne zyada hain jitne Milky Way galaxy me taare bhi nahi hain.",
+    "Ek jhinga (Shrimp) ka dil uske sarr me hota hai.",
+    "Ghonge (Snails) bina uthe lagatar 3 saal tak so sakte hain.",
+    "Hathi (Elephant) eklauta aisa janwar hai jo jump nahi kar sakta.",
+    "Mobiles me 'Jiffy' asli samay ki ikaayi (unit) hai: 1 second ka 100va hissa.",
+    "Kuch billiyo (Cats) ko insano se allergy hoti hai.",
+    "Duniya ki sabse choti flight sirf 57 seconds ki hoti hai (Scotland me).",
+    "Insaani daant (teeth) body ka eklauta hissa hain jo khud theek (heal) nahi ho sakte.",
+    "English ka sabse lamba word jisme 'vowel' (a,e,i,o,u) nahi hai, wo 'rhythms' hai.",
+    "Magarmach (Crocodile) apni jeebh (tongue) bahar nahi nikal sakta.",
+    "Suar (Pigs) ke liye aasman ki taraf dekhna physically impossible hai.",
+    "Titliyan (Butterflies) kisi bhi cheez ka swaad apne pairo (feet) se leti hain.",
+    "Ek pissu (flea) apni body ke size se 350 guna uncha kood sakta hai.",
+    "Polar bear ke baal safed nahi, balki transparent (aar-paar dikhne wale) hote hain.",
+    "Venus solar system ka eklauta planet hai jo ulta (clockwise) ghumta hai.",
+    "Microwave oven banane wale inventor ko iske liye sirf $2 mile the.",
+    "Duniya ke sabse pehle santre (oranges) orange nahi, balki hare (green) the.",
+    "Garam paani, thande paani ke mukable jaldi barf banta hai (Ise Mpemba effect kehte hain).",
+    "Jellyfish ki ek aisi prajati hai jo kabhi mrti hi nahi (biologically immortal).",
+    "Ek ghante tak apna sarr deewar par maarne se 150 calories burn hoti hain (par try mat karna!).",
+    "Switzerland me akele ek Guinea Pig (chuhe jaisa janwar) palna gair-kanooni hai, unhe jode (pair) me hi rakh sakte ho.",
+    "Lambe shabdo (words) se darr lagne ki bimari ko Hippopotomonstrosesquippedaliophobia kehte hain.",
+    "Chhote bachhe born hone par rone lagte hain par unke aasoo (tears) 1 mahine tak nahi aate.",
+    "Ek baby octopus paida hote waqt sirf ek chinti jitna bada hota hai.",
+    "Jab hum aankh masalte hain aur jo light dikhti hai, use 'phosphenes' kehte hain.",
+    "Kawo (Crows) ke jhund ko English me 'murder' kehte hain.",
+    "Tazi koti hui ghaas (cut grass) ki mehak darasal ghaas ke madad mangne ka chemical signal hoti hai.",
+    "Tum apni naak pakad kar 'hmm' ki aawaz (humming) nahi kar sakte (Try kar lo!).",
+    "Insaan ka 50% DNA kela (banana) se match karta hai.",
+    "Koala (janwar) ke fingerprints insano se itne milte hain ki police bhi ek baar dhokha kha gayi thi.",
+    "America ke Nebraska me ek 'Monowi' naam ka gaon hai jaha ki aabadi (population) sirf 1 hai.",
+    "1830s me Ketchup ko pet dard ki dawai banakar becha jata tha.",
+    "Ostrich (Shuturmurg) ki aankh uske dimaag se bhi badi hoti hai.",
+    "Cat ki bathroom (urine) black light ke neeche chamakti hai.",
+    "Duniya ka sabse purana chuingam (chewing gum) 9,000 saal purana hai."
+];
+
+const jokes = [
+    {q: "Computer ko sardi kyu lag gayi?", a: "Kyunki usme VIRUS tha!"},
+    {q: "Aalu aur Bhindi me kya farq hai?", a: "Aalu mota hai aur Bhindi zero figure maintain karti hai!"},
+    {q: "Teacher: Batao 'T-E-A-R' ko kya padhenge? Student: Aansu. Teacher: Good. Agar D laga de aage toh? ", a: "Student: Daansu (Dhansu)!"},
+    {q: "Chintu doctor ke paas gaya. Chintu: Doctor saab, jab main yahan chhuta hu toh dard hota hai, yaha bhi dard hota hai... Doctor: ", a: "Abe teri toh ungli (finger) hi tooti hui hai!"},
+    {q: "Pappu: Yaar meri biwi bahut paise maangti hai. Kal 500, aaj 1000... Dost: Karti kya hai itne paiso ka?", a: "Pappu: Pata nahi, maine aaj tak diye hi nahi!"},
+    {q: "Teacher: Ek side paisa, ek side dimaag. Kya chunoge? Student: Paisa.", a: "Teacher: Main toh dimaag chunti. Student: Jiske paas jis cheez ki kami ho wahi chunta hai!"},
+    {q: "Sonu: Tera result kaisa aaya? Monu: Headmaster ka beta fail, doctor ka beta fail...", a: "Sonu: Aur tera? Monu: Main konsa Ambani ka beta hu, main bhi fail!"},
+    {q: "Ek chuha beer ke glass me gir gaya. Bिल्ली aayi... Chuha: ", a: "Mujhe bahar nikal, main teri billi banke dikhaunga!"},
+    {q: "Bhikhari: Bhagwan ke naam par kuch de de baba. Aadmi: ", a: "Ye le beta, meri shadi ka card, zaroor aana!"},
+    {q: "Kanjus aadmi ki chhat tapak rahi thi, usne kya kiya?", a: "Uske neeche apna chashma rakh diya taaki paani filter hoke gire!"},
+    {q: "Aadmi: Doctor saab, meri aakhein har waqt laal rehti hain.", a: "Doctor: Bhai, WhatsApp delete kar de, sab theek ho jayega!"},
+    {q: "Patni: Suno ji, agar main ghum ho gayi toh tum kya karoge? Pati: ", a: "Akhbaar me ad dunga, ki jisko mile wahi rakhe!"},
+    {q: "Ek baccha ro raha tha. Padosi: Kyu ro raha hai? Baccha: Papa ne maara. Padosi: Papa ko kyu nahi maarta?", a: "Baccha: Woh mujhse bada hai na!"},
+    {q: "Beti: Papa, mujhe ek aisi car chahiye jo tez bhaage aur dikhe bhi achi! Papa:", a: "Beta, piche ek rocket laga le, dono kaam ho jayenge!"},
+    {q: "Boss: Tum let kyu aaye office? Employee: ", a: "Sir, main sapne me traffic me fasa hua tha!"},
+    {q: "Dost 1: Bhai tune naya phone kyu liya? Dost 2: ", a: "Purana wala chalane me screen ke daag pareshan karte the, saaf karne ka time nahi tha!"},
+    {q: "Pati: Mujhe roti kyu nahi di? Patni: ", a: "Tawa garam tha, mujhe laga uski feeling hurt hogi!"},
+    {q: "Teacher: 'Makkhi' ko English me kya kehte hain? Student: Housefly. Teacher: Aur Macchar ko? ", a: "Student: Udan Khatola!"},
+    {q: "Aadmi ki tabiyat kharab thi. Usne doctor se poocha: Kya main TV dekh sakta hu?", a: "Doctor: Haa dekh lo, par on mat karna!"},
+    {q: "Chintu: Yaar meri girlfriend bahut khoobsurat hai. Pintu: ", a: "Toh usko museum me rakh de na!"},
+    {q: "Wife: Tum mujhe time nahi dete! Husband: ", a: "Ye le ghadi, isme se dekh le!"},
+    {q: "Doctor: Apka motapa badh raha hai, yoga kijiye. Patient: ", a: "Yoga toh main roz karta hu, par khana khate waqt dhyan bhatak jata hai!"},
+    {q: "Pati aur Patni me jhagda ho raha tha. Pati ne gusse me kaha: ", a: "Bahar niklo mere ghar se! Patni: Tum niklo, main toh serial dekh rahi hu!"},
+    {q: "Ek aadmi roz bank me 10 baje jata tha. Guard: Sir account yaha hai kya? Aadmi: ", a: "Nahi, AC ki hawa khane aata hu!"},
+    {q: "Teacher: Neta aur Abhineta me kya farq hai? Student: ", a: "Ek rote rote script padhta hai, dusra script padhke rulata hai!"},
+    {q: "Santa Banta se bola: Maine ek aisi chiz banayi hai jisse tu deewar ke aar-paar dekh sakta hai!", a: "Banta: Kya? Santa: Khidki!"},
+    {q: "Kanjus ki patni: Kuch aisa kaho jisse sun kar mera dil zor se dhadke!", a: "Kanjus: Mera purse gayab ho gaya!"},
+    {q: "Launda: Main tumhare liye chand-tare tod launga! Ladki: ", a: "Pehle padosi ki chhat se meri ball laake dikha!"},
+    {q: "Ek gadha jungle me sher banke ghum raha tha. Dusre janwar: Tum toh gadhe ho! Gadha: ", a: "Filter lagaya hai yaar!"},
+    {q: "Padosi: Beta, aage chalkar kya banoge? Beta: ", a: "Main aage chalkar left mudunga aur seedha ghar!"},
+    {q: "Patni: Main apne mayke ja rahi hu! Pati: ", a: "Toh khushi ke aaso dikhane ke liye pyaz (onion) kaatu ya chhod du?"},
+    {q: "Chintu ne computer khola. Mummy: Padhai kar le! Chintu: ", a: "Mummy, Google pe padhai hi toh search kar raha hu!"},
+    {q: "Aadmi (Dukaan Wale Se): Bhai zeher (poison) dena. Dukaan Wala: ", a: "Prescription dikhao! Aadmi: Ye le meri shadi ka certificate!"},
+    {q: "Doctor: Aapko dawai khane se pehle ek kela khana hai. Patient: ", a: "Par kela toh chhilke samet lu na?"},
+    {q: "Ek bacche ne papa se poocha: Papa, shadi me dulhan kyu roti hai? Papa: ", a: "Beta, thode din baad tumhe pata chal jayega ki kyu nahi rota tha!"},
+    {q: "Ek chor ne ghar me chori ki aur likh ke gaya: ", a: "Samaan zyada nahi tha, agli baar fridge bhi le jaunga!"},
+    {q: "Maa: Beta, uth jao subah ho gayi! Beta: ", a: "Maa, mujhe kaun sa kaam pe jana hai, main toh unemployed hu!"},
+    {q: "Teacher: Batao sabse samajhdar kaun? Student: ", a: "Jo bina padhe pass ho jaye!"},
+    {q: "Dost: Bhai, mere pass ek aisi trick hai jisse sab tere aage jhukenge! Dost 2: ", a: "Kya? Dost: Sabki chappal chura le!"},
+    {q: "Patni: Suno, main kaise lag rahi hu? Pati: ", a: "Soch raha hu ki tumhari photo 'Aadhaar Card' me update kara du!"},
+    {q: "Chintu: Sir, aapne mujhe test me zero kyu diya? Teacher: ", a: "Kyunki waha minus ka option nahi tha!"},
+    {q: "Maa: Beta, phone ko aaram de thoda. Beta: ", a: "Maa, abhi toh phone khud 100% charged hai, usse thakaan thodi hui hai!"},
+    {q: "Pappu: Main toh raat ko sota hi nahi. Dost: Kyu? Pappu: ", a: "Taaki sapne bache rahe, kal ke liye!"},
+    {q: "Wife: Agar main bhut ban gayi toh kya karoge? Husband: ", a: "Dosti kar lunga, dono milke dusro ko darayenge!"},
+    {q: "Ladka (Ladki se): Teri aankhein kitni khoobsurat hain! Ladki: ", a: "Makeup ka kamaal hai bhai, kal aana, fir baat karenge!"},
+    {q: "Boss: Tumhe chutti kyu chahiye? Employee: ", a: "Ghar me bahut saaf-safai ka kaam tha! Boss: Nhi milegi. Employee: Thanks sir, aap bhot ache ho!"},
+    {q: "Beta: Papa ek baat batao, jab aage ja ke phone hi chalana tha toh padhai kyu karwayi? Papa: ", a: "Taaki tu English ke memes padh sake!"},
+    {q: "Wife: Hum kaha ghumne chalenge is baar? Husband: ", a: "Google Earth pe ghum lenge, free hai!"},
+    {q: "Ek machar pareshan tha, usne dusre machar se poocha: ", a: "Bhai, sab log khoon peete hain, ye All-Out wale dhua kyu peete hain?"},
+    {q: "Dost: Teri English kaisi hai? Dost 2: ", a: "Bas itni ki 'Excuse me' bolke side se nikal jata hu!"}
+];
+
+const emoji = [
+    {q: "🚂👩‍❤️‍👨🌻", a: "DDLJ (Dilwale Dulhania Le Jayenge)"}, 
+    {q: "👽🛸👦", a: "Koi... Mil Gaya"}, 
+    {q: "🧑‍🦲🦅🔪🔫", a: "Sholay"}, 
+    {q: "🏏🏆🇮🇳🪙", a: "Lagaan"},
+    {q: "🐵👹🏹👸", a: "Ramayana"}, 
+    {q: "👳‍♂️🤝🇵🇰👦", a: "Bajrangi Bhaijaan"}, 
+    {q: "👻🏰👧", a: "Bhool Bhulaiyaa"}, 
+    {q: "😎🕶️💃🏻🏏", a: "Chennai Express"}, 
+    {q: "3️⃣🎓😂", a: "3 Idiots"}, 
+    {q: "👑🗡️🛡️⚔️", a: "Baahubali"}, 
+    {q: "🦁👑", a: "The Lion King"}, 
+    {q: "👶🐘", a: "Haathi Mere Saathi"}, 
+    {q: "👮‍♂️💪👊😡", a: "Singham"}, 
+    {q: "👧🚗🇵🇰", a: "Gadar"}, 
+    {q: "👦👨👴🛣️", a: "Zindagi Na Milegi Dobara"}, 
+    {q: "🕷️🕸️👨", a: "Spider-Man"}, 
+    {q: "🦸‍♂️🇮🇳", a: "Krrish"}, 
+    {q: "🐒🏫✈️", a: "Dangal (Ya Bajrangi Bhaijaan)"}, 
+    {q: "🎤🎧🎸👨‍🎤", a: "Rockstar"}, 
+    {q: "👻🚫", a: "Stree"}, 
+    {q: "🍎📱", a: "Apple (Brand)"}, 
+    {q: "🧊☕", a: "Cold Coffee"}, 
+    {q: "🔥🍟🍔", a: "Fast Food"}, 
+    {q: "🏏🚁", a: "M.S. Dhoni (Helicopter Shot)"}, 
+    {q: "🐍🪈", a: "Nagin"}, 
+    {q: "🕺🏻🪩👽", a: "PK"}, 
+    {q: "💑💔🛫", a: "Devdas"}, 
+    {q: "👮‍♂️😎🚔", a: "Dabangg"}, 
+    {q: "🧠💻🦿", a: "Robot (Enthiran)"}, 
+    {q: "👊💥🥊🇮🇳", a: "Mary Kom"}, 
+    {q: "👩‍🏫🌟", a: "Taare Zameen Par"}, 
+    {q: "🐯🔫🕵️‍♂️", a: "Ek Tha Tiger"}, 
+    {q: "👨‍盲👩‍🦯🎹", a: "Andhadhun"}, 
+    {q: "🕵️‍♂️👓🔪", a: "CID"}, 
+    {q: "🦇👨", a: "Batman"}, 
+    {q: "🍫🏭", a: "Charlie & The Chocolate Factory"}, 
+    {q: "💍🌋", a: "Lord of the Rings"}, 
+    {q: "🚗⚡🔙", a: "Back to the Future"}, 
+    {q: "🦖🏞️", a: "Jurassic Park"}, 
+    {q: "👦🍫🎟️", a: "Willy Wonka"}, 
+    {q: "🚢🧊💔", a: "Titanic"}, 
+    {q: "🧜‍♀️🦀🐠", a: "The Little Mermaid"}, 
+    {q: "🧞‍♂️🪔🐒", a: "Aladdin"}, 
+    {q: "👽👾🛸", a: "Star Wars"}, 
+    {q: "👩‍🚀🚀🌌", a: "Interstellar"}, 
+    {q: "🤖🦾🔴", a: "Iron Man"}, 
+    {q: "🔨⚡👱‍♂️", a: "Thor"}, 
+    {q: "🟢😡💪", a: "Hulk"}, 
+    {q: "🧛‍♂️🐺🩸", a: "Twilight"}, 
+    {q: "🚗💨😡", a: "Fast & Furious"}
+];
+
+const challenges = [
+    "Abhi turant 10 jumping jacks karo.", 
+    "Ja kar ek poora glass paani piyo.", 
+    "Aankhein band karo aur 5 lambi saansein (deep breaths) lo.", 
+    "Apne room me koi bhi 'Peeli' (Yellow) chiz dhundho aur use chhoo kar aao.",
+    "Apne left pair (foot) par 30 second tak balance bana ke khade raho.", 
+    "5 perfect push-ups karke dikhao.",
+    "Apne ghutne (knees) mode bina apne pairo ke anguthe ko 15 second tak pakad ke rakho.", 
+    "Ek jagah par 5 baar gol ghoomo, fir seedhi line me chalne ki koshish karo.",
+    "10 seconds me un 5 deshon (countries) ka naam batao jo 'A' se shuru hote hain.", 
+    "Ek paper lo aur apna naam ulta (backward) likho.",
+    "20 seconds ke liye apni saans rok kar dikhao.", 
+    "Apni jeebh (tongue) se apni kohni (elbow) chhoone ki koshish karo.",
+    "10 seconds ke andar Shahrukh Khan ya Salman Khan ki 3 filmon ke naam batao.", 
+    "Ek paper par poora gol (perfect circle) bana kar dikhao bina ruke.",
+    "A se Z tak ka alphabet jaldi se ulta gao (Z, Y, X...).", 
+    "Jaldi-jaldi 50 baar apni aankhein jhapkao (blink karo).",
+    "Khade ho jao aur apne room me sabse unchi jagah ko chhoone ki koshish karo.", 
+    "Ek sikka (coin) lo aur tab tak uchhalo jab tak lagatar 3 baar Heads na aa jaye.",
+    "Deewar (wall) ke sahare 30 second tak kursi ban kar baitho (Wall sit).", 
+    "30 second tak plank position hold karke rakho.",
+    "Koi neeli (blue) chiz dhundho aur use 5 second me chho kar aao.", 
+    "Saal ke mahinon (months) ka naam ulta bolo (December, November...).",
+    "Jaldi se 15 Uthak-Baithak (squats) lagao.", 
+    "5 alag-alag rajyo ki rajdhani (capitals) batao.",
+    "Apne aap ko shabashi do (Give yourself a high five)!", 
+    "Ek deewar ko bina palke jhapkaye 30 second tak ghoorte raho.",
+    "Koi 3 aisi cheezein batao jiske liye tum Bhagwan ke shukraguzar (grateful) ho.", 
+    "Bina haath lagaye apne kaan (ears) hilane ki koshish karo.",
+    "10 second me 7 alag-alag phalo (fruits) ke naam batao.", 
+    "Apne dono haath jitna upar kar sakte ho karo aur 15 second stretch karo.",
+    "Apna sabse ajeeb aur funny chehra (face) bana kar selfie camera me dekho.", 
+    "Periodic table (Science) se koi bhi 5 elements ke naam batao.",
+    "Apne kamre (room) ka ek chakkr ulte (backwards) chalte hue lagao.", 
+    "Apni naak (nose) ko apni jeebh se chhoone ka try karo.",
+    "Ghar me ek aisi chiz dhundo jo tumse purani (older) ho.", 
+    "10 baar lunges karo (ek pair aage, ek pair piche mode).",
+    "Apne left hand (agar tum right-handed ho) se ek jhopdi (house) draw karo.", 
+    "Hindi/English chhod kar kisi aur bhasha (language) me 1 se 10 tak gino.",
+    "Apne pass padi koi kitaab kholo aur seedhe page number 42 ki pehli line padho.", 
+    "15 seconds ke liye koi bahut hi ajeeb aur funny dance karo.",
+    "5 aise janwaro ke naam batao jo samundar (ocean) me rehte hain.", 
+    "Kagaz (paper) ka ek hawai jahaz (airplane) banao aur udao.",
+    "Agle 30 second tak poore daant dikha kar zor se smile karte raho.", 
+    "Bina dekhe guess karo ki time kya ho raha hoga, fir ghadi dekho.",
+    "Apne kandho (shoulders) ki 30 second tak khud massage karo.", 
+    "Bharat ke 4 Pradhan Mantriyo (PM) ke naam batao.",
+    "Apne panjo (tiptoes) par 30 second tak khade raho.", 
+    "Alphabet ko 10 second ke andar paper par likhne ka try karo.", 
+    "Apne kisi best friend ko abhi ek achha sa tareef wala text message bhejo.",
+    "Zor se 'YEEEEAAAH!' chilla kar bolo."
+];
+
+const tongues = [
+    "Kachcha papad, pakka papad (5 baar bolo).", 
+    "Samajh samajh ke samajh ko samjho, samajh samajhna bhi ek samajh hai.", 
+    "Chandu ke chacha ne chandu ki chachi ko, chandni chowk me chandi ki chammach se chatni chatai.",
+    "Khadak singh ke khadakne se khadakti hain khidkiyan, khidkiyo ke khadakne se khadakta hai khadak singh.",
+    "Pake ped par paka papita, pakeda ped ya paka papita, pake ped ko pakde pinku, pinku pakde paka papita.",
+    "Jo hasega wo fasega, jo fasega wo hasega.",
+    "Daal daali pe nazar daali, kisi ne achhi daali, kisi ne buri daali.",
+    "Lala gappe wala, gappe gappe khala.",
+    "Oont uncha, oont ki peeth unchi, unchi poochh oont ki.",
+    "Char kachari kacche chacha, char kachari pakke.",
+    "Tola ram tala tol ke tol mein tol mol ke bol.",
+    "Peetal ke patile mein papita peela peela.",
+    "Marham ki marham me marham hai, ya marham ka koi raham hai?",
+    "Lattu par lattu, lattu ke upar lattu, aur lattu gol gol.",
+    "Faalse ka faasla, fasle me faalsa.",
+    "Rola rulaane wale ko rula dega, rulaane wala rola macha dega.",
+    "Kala kabutar, safed tarbooz, kala tarbooz, safed kabutar.",
+    "Sheeshe mein sheesha, sheeshe ke andar sheesha, aur us sheeshe me main.",
+    "Daal mein kala, kale me daal, daal kala, kala daal.",
+    "Jalebi jali hui, jali hui jalebi, aur kitni jalegi jalebi.",
+    "Chhat pe patila, patile me papita, papite me patila.",
+    "Chhaas me chhach, chhach me chhaas, chhaas khati, chhach meethi.",
+    "Bhalu ka baal, baal wala bhalu, bhalu wala baal.",
+    "Mathe par matka, matke me matha, matha pee ke matka futa.",
+    "Gadha gadhe par baitha, gadha bola gadhe ko gadha.",
+    "Pani me panni, panni me paani.",
+    "Aage aage aag, piche piche baag, aag me baag, baag me aag.",
+    "Titar ke aage do titar, titar ke piche do titar, bolo kitne titar?",
+    "Moti kahan, kahan moti, moti wahan, wahan moti.",
+    "Babu bura to buri babita, babita buri to bura babu.",
+    "Patti padi pati pe, pati gira patti pe.",
+    "Goolar ka phool, phool ka goolar.",
+    "Neela neela pan, pana peela peela.",
+    "Lal ghoda, kala ghoda, ghoda ghoda ghoda.",
+    "Satar patar sattar patar, patar sattar.",
+    "Khulla khata khule mein, khule mein khulla khata.",
+    "Chacha ki chachi chabutra chadh gayi.",
+    "She sells seashells by the seashore (Desi accent me try karo!).",
+    "Fuzzy Wuzzy was a bear, Fuzzy Wuzzy had no hair.",
+    "How much wood would a woodchuck chuck?",
+    "A proper copper coffee pot.",
+    "Red lorry, yellow lorry (Fast fast bolo!).",
+    "I scream, you scream, we all scream for ice cream.",
+    "Unique New York, unique New York.",
+    "Eleven benevolent elephants.",
+    "Fred fed Ted bread, and Ted fed Fred bread.",
+    "Pad kid poured curd pulled cod.",
+    "Which witch is which?",
+    "I saw a kitten eating chicken in the kitchen.",
+    "Double bubble gum, bubbles double."
+];
+
+const activities = ["Draw", "Riddle", "Fact", "Joke", "Emoji", "Challenge", "Tongue"];
+
+// ==== ELEMENTS ====
+const title = document.getElementById("activityTitle");
+const content = document.getElementById("activityContent");
+const xpEl = document.getElementById("xp");
+const lvlEl = document.getElementById("level");
+const streakEl = document.getElementById("streak");
+const progressBar = document.getElementById("progressBar");
+const timerEl = document.getElementById("timer");
+const startTimerBtn = document.getElementById("startTimer");
+
+let xp = Number(localStorage.getItem("xp") || 0);
+let level = Number(localStorage.getItem("level") || 1);
+let timerInterval;
+let currentActivityType = null; 
+
+// ==== INITIALIZATION ====
+xpEl.textContent = xp; 
+lvlEl.textContent = level;
+updateProgressBar();
+
+(function initStreak() {
+    const today = new Date().toDateString();
+    const last = localStorage.getItem("lastOpen");
+    let s = Number(localStorage.getItem("streak") || 0);
+    
+    if (last !== today) {
+        s++; 
+        localStorage.setItem("streak", s);
+        localStorage.setItem("lastOpen", today);
+    }
+    streakEl.textContent = s + (s === 1 ? " Din" : " Din");
+})();
+
+// ==== NAVIGATION SYSTEM (SPA ROUTING) ====
+function navigate(pageId) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+    document.getElementById('page-' + pageId).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+    });
+    
+    const activeNav = document.querySelector(`.nav-item[onclick="navigate('${pageId}')"]`);
+    if(activeNav) activeNav.classList.add('active');
+}
+
+// ==== GAME LOGIC ====
+function rand(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function updateProgressBar() {
+    const xpNeeded = level * 50; 
+    const progressPercent = (xp / xpNeeded) * 100;
+    progressBar.style.width = `${progressPercent}%`;
+}
+
+function showPopup(titleStr, textStr) {
+    document.getElementById("popupTitle").textContent = titleStr;
+    document.getElementById("popupText").textContent = textStr;
+    document.getElementById("popupModal").classList.add("show");
+}
+
+document.getElementById("closePopupBtn").addEventListener("click", () => {
+    document.getElementById("popupModal").classList.remove("show");
+});
+
+function reward() {
+    xp += 10;
+    const xpNeeded = level * 50; 
+    
+    if (xp >= xpNeeded) {
+        xp = xp - xpNeeded;
+        level++;
+        showPopup("🎉 Level Up!", `Badhai ho! Tum ab Level ${level} par ho.`);
+    }
+    
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("level", level);
+    xpEl.textContent = xp;
+    lvlEl.textContent = level;
+    updateProgressBar();
+}
+
+function startActivity(forcedType = null) {
+    currentActivityType = forcedType ? forcedType : rand(activities);
+    title.innerHTML = `🎯 ${currentActivityType}`;
+    
+    switch(currentActivityType) {
+        case "Draw": 
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Kagaz aur pen lo aur ye banao:</span><br><b>${rand(draws)}</b>`; 
+            break;
+        case "Riddle":
+            let r = rand(riddles);
+            content.innerHTML = `<span>${r.q}</span><br><br>
+                <button class='ans-btn' onclick='this.nextElementSibling.style.display="block"; this.style.display="none"'>Jawab Dekho</button>
+                <div class='answer-text'>${r.a}</div>`; 
+            break;
+        case "Fact": 
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Kya aapko pata hai?</span><br><b>${rand(facts)}</b>`; 
+            break;
+        case "Joke": 
+            let j = rand(jokes);
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Ek hansi wala joke:</span><br><b>${j.q}</b><br><br>
+                <button class='ans-btn' onclick='this.nextElementSibling.style.display="block"; this.style.display="none"'>Punchline Dekho</button>
+                <div class='answer-text'>${j.a}</div>`; 
+            break;
+        case "Emoji":
+            let e = rand(emoji);
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Ye movie ya brand pehchano:</span> <h2 style="font-size:3rem; margin:10px 0;">${e.q}</h2>
+                <button class='ans-btn' onclick='this.nextElementSibling.style.display="block"; this.style.display="none"'>Jawab Dekho</button>
+                <div class='answer-text'>${e.a}</div>`; 
+            break;
+        case "Challenge": 
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Fast Challenge:</span><br><b>${rand(challenges)}</b>`; 
+            break;
+        case "Tongue": 
+            content.innerHTML = `<span style="font-size:1rem; opacity:0.8">Ise bina atke tezi se bolo:</span><br><b>${rand(tongues)}</b>`; 
+            break;
+    }
+    
+    reward();
+    navigate('activity');
+}
+
+// Button Listeners
+document.getElementById("boredBtn").addEventListener("click", () => startActivity(null));
+document.getElementById("nextBtn").addEventListener("click", () => startActivity(currentActivityType));
+
+// ==== TIMER LOGIC ====
+startTimerBtn.addEventListener("click", () => {
+    clearInterval(timerInterval);
+    let t = 120; // 2 minutes
+    
+    startTimerBtn.textContent = "Restarting...";
+    setTimeout(() => startTimerBtn.textContent = "Timer Start", 1000);
+
+    timerInterval = setInterval(() => {
+        let m = String(Math.floor(t / 60)).padStart(2, "0");
+        let s = String(t % 60).padStart(2, "0");
+        timerEl.textContent = `${m}:${s}`;
+        
+        if (t-- <= 0) {
+            clearInterval(timerInterval);
+            showPopup("⏰ Time khatam!", "Bahut badhiya focus kiya! Thoda break le lo.");
+            timerEl.textContent = "02:00";
+        }
+    }, 1000);
+});
+
+// ==== THEME TOGGLER ====
+const themeBtn = document.getElementById("themeBtn");
+const themeIcon = themeBtn.querySelector("i");
+
+themeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    
+    if (document.body.classList.contains("light")) {
+        themeIcon.classList.remove("fa-moon");
+        themeIcon.classList.add("fa-sun");
+    } else {
+        themeIcon.classList.remove("fa-sun");
+        themeIcon.classList.add("fa-moon");
+    }
+});
+
+// Initial check for system dark/light mode preference
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    document.body.classList.add("light");
+    themeIcon.classList.replace("fa-moon", "fa-sun");
+}
+</script>
+
+</body>
+</html>
